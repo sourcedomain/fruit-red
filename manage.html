@@ -5,113 +5,194 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="robots" content="noindex, nofollow">
-  <title>Product content editor · Fruit Red</title>
+  <meta name="description" content="Internal product content editor for Fruit Red.">
+  <title>Product Content · Fruit Red</title>
   <style>
-    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d1d1f; background: #f5f5f7; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1d1d1f;
+      background: #f5f5f7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --blue: #06c;
+      --muted: #6e6e73;
+      --line: #d2d2d7;
+      --page: #f5f5f7;
+      --surface: #fff;
+      --nav: rgba(0, 0, 0, .88);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; }
-    header { padding: 18px max(20px, calc((100% - 1020px) / 2)); color: #f5f5f7; background: #171719; }
-    header a { color: inherit; text-decoration: none; }
-    main { width: min(1020px, calc(100% - 32px)); margin: 36px auto 64px; }
-    h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.04em; }
-    h2 { margin: 0 0 18px; font-size: 21px; }
-    p { line-height: 1.55; }
-    .intro, .panel { padding: 24px; border: 1px solid #e1e1e5; border-radius: 16px; background: #fff; }
-    .intro { margin-bottom: 18px; }
-    .intro p { margin: 8px 0 0; color: #626267; }
-    .warning { color: #8a3c00 !important; }
-    .layout { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
-    .panel { margin-bottom: 18px; }
-    .auth-row, .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, textarea, select { width: 100%; padding: 11px 12px; border: 1px solid #c7c7cc; border-radius: 9px; color: inherit; background: #fff; font: inherit; }
-    textarea { min-height: 112px; resize: vertical; }
-    label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 650; }
-    .auth-row input { flex: 1 1 300px; }
-    button { padding: 10px 14px; border: 0; border-radius: 9px; color: #fff; background: #06c; font: inherit; font-weight: 600; cursor: pointer; }
-    button.secondary { color: #06c; background: #eef5ff; }
-    button.danger { color: #8d1b14; background: #fff0ef; }
+    html { min-width: 320px; }
+    body { margin: 0; background: var(--page); }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .global-nav { position: sticky; top: 0; z-index: 5; height: 44px; color: #f5f5f7; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); }
+    .nav-inner { width: min(1024px, 100%); height: 100%; padding: 0 22px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { color: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; justify-content: flex-end; gap: clamp(18px, 3vw, 38px); }
+    .nav-links a { color: rgba(255,255,255,.82); font-size: 12px; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: #fff; text-decoration: none; }
+    .nav-links a[aria-current="page"] { cursor: default; }
+    .announcement { padding: 11px 18px; color: #6e6e73; background: #fff; text-align: center; font-size: 12px; line-height: 1.45; }
+    main { width: min(980px, calc(100% - 44px)); margin: 0 auto; padding: 64px 0 90px; }
+    .page-heading { max-width: 700px; margin: 0 auto 34px; text-align: center; }
+    .eyebrow { margin: 0 0 9px; color: #bf4800; font-size: 14px; font-weight: 600; }
+    h1 { margin: 0; font-size: clamp(38px, 6vw, 56px); line-height: 1.04; letter-spacing: -.045em; }
+    .subtitle { margin: 12px auto 0; color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); line-height: 1.45; }
+    .connection { padding: 24px 28px; margin: 0 auto 20px; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; background: var(--surface); box-shadow: 0 4px 18px rgba(0,0,0,.035); }
+    .connection-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+    .connection-copy { max-width: 650px; margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .connection-copy strong { color: #424245; }
+    .auth-row { display: flex; gap: 10px; align-items: center; margin-top: 18px; }
+    input, textarea { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #86868b; border-radius: 10px; outline: none; color: #1d1d1f; background: #fff; font: inherit; font-size: 15px; transition: border-color .15s, box-shadow .15s; }
+    input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,204,.16); }
+    input::placeholder, textarea::placeholder { color: #86868b; }
+    .auth-row input { flex: 1 1 320px; }
+    button { min-height: 40px; padding: 9px 16px; border: 0; border-radius: 980px; color: #fff; background: var(--blue); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, transform .15s; white-space: nowrap; }
+    button:hover { background: #0077ed; }
+    button:active { transform: scale(.98); }
+    button:focus-visible { outline: 3px solid rgba(0,102,204,.35); outline-offset: 2px; }
+    button.secondary { color: var(--blue); background: #f5f5f7; }
+    button.secondary:hover { background: #e8e8ed; }
     button:disabled { opacity: .55; cursor: wait; }
-    .muted, #status { color: #626267; font-size: 13px; }
-    #status { min-height: 20px; margin: 12px 0 0; }
+    #status { min-height: 18px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
     #status.error { color: #b42318; }
     #status.success { color: #137333; }
-    #product-list { display: grid; gap: 8px; margin-top: 16px; }
-    #product-list button { width: 100%; overflow-wrap: anywhere; text-align: left; color: #1d1d1f; background: #f5f5f7; }
-    #product-list button[aria-current="true"] { outline: 2px solid #06c; background: #eef5ff; }
+    .warning { padding: 12px 14px; margin: 15px 0 0; border-radius: 10px; color: #6e4b00; background: #fff8e6; font-size: 12px; line-height: 1.5; }
+    .warning strong { color: #5a3b00; }
+    code { padding: 2px 5px; border-radius: 4px; color: #424245; background: #f5f5f7; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .workspace { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.7fr); gap: 20px; align-items: start; }
+    .panel { min-width: 0; padding: 25px 26px 28px; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; background: var(--surface); box-shadow: 0 4px 18px rgba(0,0,0,.035); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .panel-heading h2 { font-size: 20px; }
+    .product-list { display: grid; gap: 7px; margin-top: 17px; }
+    .product-list button { width: 100%; padding: 10px 13px; border-radius: 9px; color: #1d1d1f; background: #f5f5f7; text-align: left; overflow-wrap: anywhere; }
+    .product-list button:hover { background: #e9e9ed; }
+    .product-list button[aria-current="true"] { color: #064f9e; background: #eaf3ff; box-shadow: inset 0 0 0 1px rgba(0,102,204,.24); }
+    .muted, .empty { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .empty { margin: 12px 0 0; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-    .form-grid .wide { grid-column: 1 / -1; }
-    .actions { margin-top: 20px; }
-    code { padding: 2px 5px; border-radius: 4px; background: #f0f0f2; }
-    @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr; } .form-grid .wide { grid-column: auto; } main { margin-top: 20px; } .panel, .intro { padding: 18px; } }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    label { display: block; margin: 14px 0 7px; color: #424245; font-size: 12px; font-weight: 600; }
+    textarea { min-height: 116px; resize: vertical; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 20px; margin-top: 20px; border-top: 1px solid #e8e8ed; }
+    .footer-note { margin: 25px 0 0; color: #86868b; text-align: center; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 720px) {
+      .nav-inner { padding: 0 17px; }
+      .nav-links { gap: 17px; }
+      .nav-links a { font-size: 11px; }
+      main { width: min(540px, calc(100% - 32px)); padding: 46px 0 60px; }
+      .workspace { grid-template-columns: 1fr; }
+      .panel { padding: 22px; }
+      .connection { padding: 22px; }
+    }
+    @media (max-width: 480px) {
+      .nav-inner { gap: 12px; }
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 10px; }
+      .brand { font-size: 13px; }
+      .auth-row { align-items: stretch; flex-wrap: wrap; }
+      .auth-row input { flex-basis: 100%; }
+      .auth-row button { flex: 1; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .connection-top { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <header><a href="./">Fruit Red <span aria-hidden="true">/</span> Internal product editor</a></header>
-  <main>
-    <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Product content</h1>
-      <p>Edit a product or add a new one. Saving commits a JSON file under <code>products/</code> in <code>sourcedomain/fruit-red</code> using GitHub’s Contents API.</p>
-      <p class="warning"><strong>Internal-use note:</strong> this page is not an access-control boundary. Anyone with a valid write token can make changes. Never paste a token into a shared or untrusted browser; it is held in page memory only and is not saved to storage.</p>
-    </section>
-
-    <section class="panel" aria-labelledby="connection-title">
-      <h2 id="connection-title">GitHub connection</h2>
-      <p class="muted">Use a fine-grained personal access token limited to this repository with <strong>Contents: read and write</strong>. The token is sent directly to api.github.com over HTTPS.</p>
-      <div class="auth-row">
-        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub personal access token">
-        <button id="connect" type="button">Connect</button>
-        <button id="disconnect" class="secondary" type="button">Clear token</button>
+  <nav class="global-nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="Fruit Red home">Fruit Red</a>
+      <div class="nav-links">
+        <a href="./">Store</a>
+        <a href="./#products">Products</a>
+        <a href="./#features">Support</a>
+        <a href="manage.html" aria-current="page">Editor</a>
       </div>
-      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </nav>
+  <div class="announcement">Internal product content management · Changes are committed to the repository.</div>
+
+  <main>
+    <header class="page-heading">
+      <p class="eyebrow">Fruit Red · Internal</p>
+      <h1>Product content.</h1>
+      <p class="subtitle">Connect your GitHub account to update product details or add something new.</p>
+    </header>
+
+    <section class="connection" aria-labelledby="connection-title">
+      <div class="connection-top">
+        <div>
+          <h2 id="connection-title">Connect to GitHub</h2>
+          <p class="connection-copy">Use a fine-grained personal access token limited to <strong>sourcedomain/fruit-red</strong> with <strong>Contents: read and write</strong> permission. The token is sent directly to GitHub over HTTPS and kept in this page’s memory only.</p>
+        </div>
+      </div>
+      <div class="auth-row">
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste fine-grained access token" aria-label="GitHub personal access token">
+        <button id="connect" type="button">Connect</button>
+        <button id="disconnect" class="secondary" type="button">Disconnect</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">Not connected.</p>
+      <p class="warning"><strong>Keep your token private.</strong> This static page is not an access-control boundary. Anyone with a valid write token can change repository content. Do not use a shared or untrusted device; clear the token when finished.</p>
     </section>
 
-    <div class="layout">
+    <div class="workspace">
       <aside class="panel" aria-labelledby="products-title">
-        <h2 id="products-title">Products</h2>
-        <button id="new-product" class="secondary" type="button">＋ Add product</button>
-        <div id="product-list" aria-live="polite"><p class="muted">Connect to load repository products.</p></div>
+        <div class="panel-heading">
+          <h2 id="products-title">Products</h2>
+          <button id="new-product" class="secondary" type="button">＋ New</button>
+        </div>
+        <p class="muted">Choose a product to edit, or create a new product entry.</p>
+        <div id="product-list" class="product-list" aria-live="polite"><p class="empty">Connect to load repository products.</p></div>
       </aside>
 
       <section class="panel" aria-labelledby="editor-title">
-        <h2 id="editor-title">Edit product</h2>
+        <div class="panel-heading"><h2 id="editor-title">Edit product</h2></div>
         <form id="product-form">
           <div class="form-grid">
-            <div>
-              <label for="slug">URL slug / file name</label>
+            <div class="field">
+              <label for="slug">Product slug</label>
               <input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="70" placeholder="new-product" autocomplete="off">
             </div>
-            <div>
+            <div class="field">
               <label for="name">Product name</label>
               <input id="name" name="name" required maxlength="100" placeholder="Product name">
             </div>
-            <div class="wide">
+            <div class="field wide">
               <label for="tagline">Tagline</label>
               <input id="tagline" name="tagline" maxlength="180" placeholder="A short product headline">
             </div>
-            <div class="wide">
+            <div class="field wide">
               <label for="description">Description</label>
               <textarea id="description" name="description" maxlength="3000" placeholder="Product description"></textarea>
             </div>
-            <div class="wide">
+            <div class="field wide">
               <label for="imageUrl">Image URL</label>
               <input id="imageUrl" name="imageUrl" type="url" placeholder="https://…">
             </div>
-            <div>
+            <div class="field">
               <label for="learnMoreUrl">Learn more link</label>
               <input id="learnMoreUrl" name="learnMoreUrl" placeholder="#features or https://…">
             </div>
-            <div>
+            <div class="field">
               <label for="buyUrl">Buy link</label>
               <input id="buyUrl" name="buyUrl" placeholder="#products or https://…">
             </div>
           </div>
           <div class="actions">
             <button id="save" type="submit">Save to GitHub</button>
-            <button id="reset" class="secondary" type="reset">Reset form</button>
+            <button id="reset" class="secondary" type="reset">Reset</button>
           </div>
         </form>
       </section>
     </div>
+    <p class="footer-note">Product entries are stored as JSON files in <code>products/</code> and saved through the GitHub Contents API.</p>
   </main>
 
   <script>
@@ -154,7 +235,7 @@
         form.reset();
         document.querySelector('#slug').readOnly = false;
         activePath = '';
-        document.querySelector('#editor-title').textContent = 'Add product';
+        document.querySelector('#editor-title').textContent = 'New product';
         document.querySelectorAll('#product-list button').forEach(button => button.setAttribute('aria-current', 'false'));
       }
       function fillForm(data, path) {
@@ -193,8 +274,8 @@
         list.replaceChildren();
         if (!files.length) {
           const note = document.createElement('p');
-          note.className = 'muted';
-          note.textContent = 'No product files yet. Add a product to create the first one.';
+          note.className = 'empty';
+          note.textContent = 'No product files yet. Create the first one.';
           list.append(note);
         } else {
           for (const file of files) {
@@ -237,11 +318,11 @@
         activePath = '';
         list.replaceChildren();
         const note = document.createElement('p');
-        note.className = 'muted';
+        note.className = 'empty';
         note.textContent = 'Connect to load repository products.';
         list.append(note);
         clearForm();
-        setStatus('Token cleared from this page.', 'success');
+        setStatus('Disconnected. Token cleared from this page.', 'success');
       });
       document.querySelector('#new-product').addEventListener('click', () => {
         clearForm();
@@ -269,7 +350,6 @@
         saveButton.disabled = true;
         setStatus('Saving commit to GitHub…');
         try {
-          // Fetch the latest SHA at save time so edits update the current file safely.
           let sha;
           const current = await fetch(fileUrl(path), { headers: headers() });
           if (current.ok) sha = (await current.json()).sha;
