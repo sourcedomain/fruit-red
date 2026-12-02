@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Product content editor · Fruit Red</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d1d1f; background: #f5f5f7; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 18px max(20px, calc((100% - 1020px) / 2)); color: #f5f5f7; background: #171719; }
+    header a { color: inherit; text-decoration: none; }
+    main { width: min(1020px, calc(100% - 32px)); margin: 36px auto 64px; }
+    h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.04em; }
+    h2 { margin: 0 0 18px; font-size: 21px; }
+    p { line-height: 1.55; }
+    .intro, .panel { padding: 24px; border: 1px solid #e1e1e5; border-radius: 16px; background: #fff; }
+    .intro { margin-bottom: 18px; }
+    .intro p { margin: 8px 0 0; color: #626267; }
+    .warning { color: #8a3c00 !important; }
+    .layout { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+    .panel { margin-bottom: 18px; }
+    .auth-row, .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, textarea, select { width: 100%; padding: 11px 12px; border: 1px solid #c7c7cc; border-radius: 9px; color: inherit; background: #fff; font: inherit; }
+    textarea { min-height: 112px; resize: vertical; }
+    label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 650; }
+    .auth-row input { flex: 1 1 300px; }
+    button { padding: 10px 14px; border: 0; border-radius: 9px; color: #fff; background: #06c; font: inherit; font-weight: 600; cursor: pointer; }
+    button.secondary { color: #06c; background: #eef5ff; }
+    button.danger { color: #8d1b14; background: #fff0ef; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .muted, #status { color: #626267; font-size: 13px; }
+    #status { min-height: 20px; margin: 12px 0 0; }
+    #status.error { color: #b42318; }
+    #status.success { color: #137333; }
+    #product-list { display: grid; gap: 8px; margin-top: 16px; }
+    #product-list button { width: 100%; overflow-wrap: anywhere; text-align: left; color: #1d1d1f; background: #f5f5f7; }
+    #product-list button[aria-current="true"] { outline: 2px solid #06c; background: #eef5ff; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .actions { margin-top: 20px; }
+    code { padding: 2px 5px; border-radius: 4px; background: #f0f0f2; }
+    @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr; } .form-grid .wide { grid-column: auto; } main { margin-top: 20px; } .panel, .intro { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <header><a href="./">Fruit Red <span aria-hidden="true">/</span> Internal product editor</a></header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Product content</h1>
+      <p>Edit a product or add a new one. Saving commits a JSON file under <code>products/</code> in <code>sourcedomain/fruit-red</code> using GitHub’s Contents API.</p>
+      <p class="warning"><strong>Internal-use note:</strong> this page is not an access-control boundary. Anyone with a valid write token can make changes. Never paste a token into a shared or untrusted browser; it is held in page memory only and is not saved to storage.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="connection-title">
+      <h2 id="connection-title">GitHub connection</h2>
+      <p class="muted">Use a fine-grained personal access token limited to this repository with <strong>Contents: read and write</strong>. The token is sent directly to api.github.com over HTTPS.</p>
+      <div class="auth-row">
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub personal access token">
+        <button id="connect" type="button">Connect</button>
+        <button id="disconnect" class="secondary" type="button">Clear token</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="layout">
+      <aside class="panel" aria-labelledby="products-title">
+        <h2 id="products-title">Products</h2>
+        <button id="new-product" class="secondary" type="button">＋ Add product</button>
+        <div id="product-list" aria-live="polite"><p class="muted">Connect to load repository products.</p></div>
+      </aside>
+
+      <section class="panel" aria-labelledby="editor-title">
+        <h2 id="editor-title">Edit product</h2>
+        <form id="product-form">
+          <div class="form-grid">
+            <div>
+              <label for="slug">URL slug / file name</label>
+              <input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="70" placeholder="new-product" autocomplete="off">
+            </div>
+            <div>
+              <label for="name">Product name</label>
+              <input id="name" name="name" required maxlength="100" placeholder="Product name">
+            </div>
+            <div class="wide">
+              <label for="tagline">Tagline</label>
+              <input id="tagline" name="tagline" maxlength="180" placeholder="A short product headline">
+            </div>
+            <div class="wide">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" maxlength="3000" placeholder="Product description"></textarea>
+            </div>
+            <div class="wide">
+              <label for="imageUrl">Image URL</label>
+              <input id="imageUrl" name="imageUrl" type="url" placeholder="https://…">
+            </div>
+            <div>
+              <label for="learnMoreUrl">Learn more link</label>
+              <input id="learnMoreUrl" name="learnMoreUrl" placeholder="#features or https://…">
+            </div>
+            <div>
+              <label for="buyUrl">Buy link</label>
+              <input id="buyUrl" name="buyUrl" placeholder="#products or https://…">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="save" type="submit">Save to GitHub</button>
+            <button id="reset" class="secondary" type="reset">Reset form</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const owner = 'sourcedomain';
+      const repo = 'fruit-red';
+      const directory = 'products';
+      const apiRoot = `https://api.github.com/repos/${owner}/${repo}/contents`;
+      const tokenInput = document.querySelector('#token');
+      const status = document.querySelector('#status');
+      const list = document.querySelector('#product-list');
+      const form = document.querySelector('#product-form');
+      const saveButton = document.querySelector('#save');
+      let token = '';
+      let files = [];
+      let activePath = '';
+
+      function setStatus(message, kind = '') {
+        status.textContent = message;
+        status.className = kind;
+      }
+      function headers(json = false) {
+        return {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(json ? { 'Content-Type': 'application/json' } : {})
+        };
+      }
+      function fileUrl(path) {
+        return `${apiRoot}/${path.split('/').map(encodeURIComponent).join('/')}`;
+      }
+      async function apiError(response) {
+        let detail = '';
+        try { const body = await response.json(); detail = body.message || ''; } catch (_) {}
+        return new Error(`GitHub API returned ${response.status}${detail ? `: ${detail}` : ''}`);
+      }
+      function clearForm() {
+        form.reset();
+        document.querySelector('#slug').readOnly = false;
+        activePath = '';
+        document.querySelector('#editor-title').textContent = 'Add product';
+        document.querySelectorAll('#product-list button').forEach(button => button.setAttribute('aria-current', 'false'));
+      }
+      function fillForm(data, path) {
+        activePath = path;
+        document.querySelector('#slug').value = data.slug || path.split('/').pop().replace(/\.json$/, '');
+        document.querySelector('#slug').readOnly = true;
+        document.querySelector('#name').value = data.name || '';
+        document.querySelector('#tagline').value = data.tagline || '';
+        document.querySelector('#description').value = data.description || '';
+        document.querySelector('#imageUrl').value = data.imageUrl || '';
+        document.querySelector('#learnMoreUrl').value = data.learnMoreUrl || '';
+        document.querySelector('#buyUrl').value = data.buyUrl || '';
+        document.querySelector('#editor-title').textContent = `Edit ${data.name || data.slug || 'product'}`;
+        document.querySelectorAll('#product-list button').forEach(button => button.setAttribute('aria-current', button.dataset.path === path ? 'true' : 'false'));
+      }
+      async function loadProduct(path) {
+        setStatus(`Loading ${path}…`);
+        const response = await fetch(fileUrl(path), { headers: headers() });
+        if (!response.ok) throw await apiError(response);
+        const file = await response.json();
+        const decoded = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
+        fillForm(JSON.parse(decoded), path);
+        setStatus(`Loaded ${path}.`, 'success');
+      }
+      async function loadProducts() {
+        setStatus('Loading product files…');
+        const response = await fetch(fileUrl(directory), { headers: headers() });
+        if (response.status === 404) {
+          files = [];
+        } else if (!response.ok) {
+          throw await apiError(response);
+        } else {
+          const entries = await response.json();
+          files = entries.filter(entry => entry.type === 'file' && entry.name.endsWith('.json')).sort((a, b) => a.name.localeCompare(b.name));
+        }
+        list.replaceChildren();
+        if (!files.length) {
+          const note = document.createElement('p');
+          note.className = 'muted';
+          note.textContent = 'No product files yet. Add a product to create the first one.';
+          list.append(note);
+        } else {
+          for (const file of files) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = file.name.replace(/\.json$/, '');
+            button.dataset.path = file.path;
+            button.addEventListener('click', () => loadProduct(file.path).catch(error => setStatus(error.message, 'error')));
+            list.append(button);
+          }
+        }
+        setStatus(`Connected. Found ${files.length} product file${files.length === 1 ? '' : 's'}.`, 'success');
+      }
+      function encodeBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(binary);
+      }
+      function validateLink(value, label) {
+        if (!value) return;
+        if (value.startsWith('#')) return;
+        let url;
+        try { url = new URL(value); } catch (_) { throw new Error(`${label} must be a full https:// URL or a page anchor such as #products.`); }
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error(`${label} must use https:// or http://.`);
+      }
+
+      document.querySelector('#connect').addEventListener('click', async () => {
+        token = tokenInput.value.trim();
+        if (!token) { setStatus('Enter a GitHub token first.', 'error'); return; }
+        try { await loadProducts(); }
+        catch (error) { token = ''; setStatus(`${error.message}. Check the token and its repository Contents permissions.`, 'error'); }
+      });
+      document.querySelector('#disconnect').addEventListener('click', () => {
+        token = '';
+        tokenInput.value = '';
+        files = [];
+        activePath = '';
+        list.replaceChildren();
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = 'Connect to load repository products.';
+        list.append(note);
+        clearForm();
+        setStatus('Token cleared from this page.', 'success');
+      });
+      document.querySelector('#new-product').addEventListener('click', () => {
+        clearForm();
+        document.querySelector('#slug').focus();
+        setStatus('Enter the new product details, then save.');
+      });
+      document.querySelector('#reset').addEventListener('click', () => {
+        activePath = '';
+        document.querySelector('#slug').readOnly = false;
+        document.querySelector('#editor-title').textContent = 'Edit product';
+      });
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!token) { setStatus('Connect to GitHub before saving.', 'error'); return; }
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.slug = data.slug.trim().toLowerCase();
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug)) { setStatus('Use a lowercase slug with letters, numbers, and single hyphens.', 'error'); return; }
+        try {
+          validateLink(data.imageUrl, 'Image URL');
+          validateLink(data.learnMoreUrl, 'Learn more link');
+          validateLink(data.buyUrl, 'Buy link');
+        } catch (error) { setStatus(error.message, 'error'); return; }
+        data.updatedAt = new Date().toISOString();
+        const path = `${directory}/${data.slug}.json`;
+        saveButton.disabled = true;
+        setStatus('Saving commit to GitHub…');
+        try {
+          // Fetch the latest SHA at save time so edits update the current file safely.
+          let sha;
+          const current = await fetch(fileUrl(path), { headers: headers() });
+          if (current.ok) sha = (await current.json()).sha;
+          else if (current.status !== 404) throw await apiError(current);
+          const body = {
+            message: `${sha ? 'Update' : 'Add'} product content: ${data.name}`,
+            content: encodeBase64(`${JSON.stringify(data, null, 2)}\n`),
+            ...(sha ? { sha } : {})
+          };
+          const response = await fetch(fileUrl(path), { method: 'PUT', headers: headers(true), body: JSON.stringify(body) });
+          if (!response.ok) throw await apiError(response);
+          activePath = path;
+          await loadProducts();
+          await loadProduct(path);
+          setStatus(`Saved ${path} in a GitHub commit.`, 'success');
+        } catch (error) {
+          setStatus(`Could not save: ${error.message}`, 'error');
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
