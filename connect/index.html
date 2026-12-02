@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Read-only file browser for the public Fruit Red repository.">
+  <meta name="description" content="Browse and edit repository files using GitHub's Contents API.">
   <title>Repository files · Fruit Red</title>
   <style>
     :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d1d1f; background: #f5f5f7; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --blue: #06c; --muted: #6e6e73; }
@@ -18,87 +18,125 @@
     .brand { color: inherit; font-size: 14px; font-weight: 600; }
     .nav a:last-child { color: rgba(255,255,255,.82); font-size: 12px; }
     .announcement { padding: 11px 16px; color: var(--muted); background: #fff; text-align: center; font-size: 12px; }
-    main { width: min(1050px, calc(100% - 36px)); margin: auto; padding: 48px 0 70px; }
-    .hero { margin: 0 auto 25px; text-align: center; }
+    main { width: min(1050px, calc(100% - 36px)); margin: auto; padding: 44px 0 66px; }
+    .hero { margin: 0 auto 22px; text-align: center; }
     .eyebrow { margin: 0 0 8px; color: #bf4800; font-size: 14px; font-weight: 600; }
-    h1 { margin: 0; font-size: clamp(38px, 6vw, 54px); line-height: 1.05; letter-spacing: -.045em; }
-    h2 { margin: 0; font-size: 20px; letter-spacing: -.025em; }
-    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 17px; line-height: 1.45; }
-    .notice, .panel { padding: 22px 24px; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.035); }
-    .notice { margin-bottom: 18px; color: #6e4b00; background: #fff8e6; font-size: 12px; line-height: 1.55; }
-    .workspace { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.8fr); gap: 18px; align-items: start; }
-    .panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
-    .meta { margin: 0; color: var(--muted); font-size: 12px; }
-    .tools { display: flex; gap: 8px; align-items: center; }
+    h1 { margin: 0; font-size: clamp(36px, 6vw, 52px); line-height: 1.05; letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+    .notice, .panel { padding: 20px 22px; border: 1px solid rgba(0,0,0,.06); border-radius: 17px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.035); }
+    .notice { margin-bottom: 16px; color: #6e4b00; background: #fff8e6; font-size: 12px; line-height: 1.55; }
+    .connection { margin-bottom: 16px; }
+    .copy, .meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .copy { margin: 7px 0 0; }
+    .auth-row, .panel-heading, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .auth-row { margin-top: 12px; }
+    .auth-row input { flex: 1 1 300px; }
+    .workspace { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.8fr); gap: 16px; align-items: start; }
+    .panel-heading { justify-content: space-between; margin-bottom: 11px; }
+    .meta { margin: 0; }
     button { min-height: 38px; padding: 8px 14px; border: 0; border-radius: 980px; color: var(--blue); background: #f5f5f7; font: inherit; font-size: 13px; cursor: pointer; }
     button:hover { background: #e9e9eb; }
+    button.primary { color: #fff; background: var(--blue); }
+    button.primary:hover { background: #0077ed; }
     button:disabled { opacity: .55; cursor: wait; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #86868b; border-radius: 10px; outline: none; color: inherit; background: #fff; font: inherit; font-size: 14px; }
-    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,204,.16); }
-    .file-list { display: grid; gap: 5px; max-height: 570px; margin-top: 12px; overflow: auto; }
-    .file-list button { width: 100%; min-height: 35px; padding: 8px 10px; border-radius: 8px; color: #1d1d1f; background: #f5f5f7; text-align: left; font-size: 12px; overflow-wrap: anywhere; }
+    input, textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #86868b; border-radius: 10px; outline: none; color: inherit; background: #fff; font: inherit; font-size: 13px; }
+    input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,204,.16); }
+    .file-list { display: grid; gap: 5px; max-height: 480px; margin-top: 10px; overflow: auto; }
+    .file-list button { width: 100%; min-height: 34px; padding: 7px 9px; border-radius: 8px; color: #1d1d1f; background: #f5f5f7; text-align: left; font-size: 12px; overflow-wrap: anywhere; }
     .file-list button[aria-current="true"] { color: #064f9e; background: #eaf3ff; box-shadow: inset 0 0 0 1px rgba(0,102,204,.24); }
-    .empty { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .viewer { min-height: 430px; max-height: 68vh; margin: 0; padding: 16px; overflow: auto; border: 1px solid #e8e8ed; border-radius: 10px; background: #fafafa; color: #1d1d1f; white-space: pre; tab-size: 2; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .viewer:empty::before { content: "Choose a file to view its text content."; color: #86868b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    #status { min-height: 20px; margin: 13px 0 0; color: var(--muted); font-size: 13px; }
+    .empty { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    textarea#editor { display: block; min-height: 410px; max-height: 65vh; margin-top: 11px; resize: vertical; border-color: #e1e1e5; border-radius: 9px; background: #fafafa; white-space: pre; tab-size: 2; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #status { min-height: 19px; margin: 12px 0 0; color: var(--muted); font-size: 12px; }
     #status.error { color: #b42318; }
     #status.success { color: #137333; }
-    .footnote { margin: 19px 0 0; color: #86868b; text-align: center; font-size: 11px; line-height: 1.5; }
-    @media (max-width: 720px) { main { width: min(560px, calc(100% - 30px)); padding: 38px 0 52px; } .workspace { grid-template-columns: 1fr; } .notice, .panel { padding: 19px; } .file-list { max-height: 280px; } .viewer { min-height: 300px; max-height: 60vh; } }
+    .actions { padding-top: 12px; margin-top: 10px; border-top: 1px solid #e8e8ed; }
+    .hidden { display: none !important; }
+    .footnote { margin: 18px 0 0; color: #86868b; text-align: center; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 720px) { main { width: min(560px, calc(100% - 30px)); padding: 35px 0 48px; } .workspace { grid-template-columns: 1fr; } .notice, .panel { padding: 18px; } .file-list { max-height: 250px; } textarea#editor { min-height: 300px; max-height: 58vh; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <nav class="nav" aria-label="Main navigation"><div class="nav-inner"><a class="brand" href="../">Fruit Red</a><a href="../">Back to products ‹</a></div></nav>
-  <div class="announcement">Public repository file viewer · Read-only · No GitHub token required</div>
+  <div class="announcement">Repository file editor · GitHub Contents API · Your token is used in this tab only</div>
   <main>
-    <header class="hero"><p class="eyebrow">Fruit Red · Repository</p><h1>Files, read-only.</h1><p class="subtitle">Browse and view text files from the public GitHub repository.</p></header>
-    <aside class="notice"><strong>Write access is disabled in this page.</strong> This browser only makes read requests; it contains no token field and has no GitHub Contents API write operation. This does not revoke tokens or change repository permissions. For a real lock, revoke existing write tokens and enforce access through GitHub repository settings and branch protections.</aside>
+    <header class="hero"><p class="eyebrow">Fruit Red · Repository</p><h1>Browse and edit files.</h1><p class="subtitle">Connect with a repository-scoped token to load, create, and commit text files.</p></header>
+    <aside class="notice"><strong>Security:</strong> this static page sends your token directly to api.github.com and cannot protect it from malicious page code, browser extensions, or a compromised device. Use only a fine-grained token limited to <strong>sourcedomain/fruit-red</strong> with the minimum required Contents permission. Do not save or share the token. Disconnect and close the tab when finished; revoke the token in GitHub when it is no longer needed. For stronger protection, use a server-side GitHub App/OAuth flow instead of a browser token.</aside>
+    <section class="panel connection" aria-labelledby="connection-title">
+      <div class="panel-heading"><h2 id="connection-title">GitHub connection</h2><p id="branch" class="meta">Not connected</p></div>
+      <p class="copy">The token is held in page memory only and is cleared by Disconnect. This editor writes text files to the repository default branch; each save creates a GitHub commit.</p>
+      <div class="auth-row"><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Fine-grained GitHub token" aria-label="GitHub personal access token"><button id="connect" class="primary" type="button">Connect</button><button id="disconnect" type="button" disabled>Disconnect</button></div>
+      <p id="status" role="status" aria-live="polite">Not connected.</p>
+    </section>
     <div class="workspace">
       <section class="panel" aria-labelledby="files-title">
-        <div class="panel-heading"><h2 id="files-title">Repository files</h2><button id="refresh" type="button">Refresh</button></div>
-        <p id="branch" class="meta">Loading public repository…</p>
-        <label for="filter" class="visually-hidden">Filter files</label>
-        <input id="filter" type="search" placeholder="Filter files…" autocomplete="off" aria-label="Filter repository files">
-        <div id="file-list" class="file-list" aria-live="polite"><p class="empty">Loading file list…</p></div>
+        <div class="panel-heading"><h2 id="files-title">Repository files</h2><button id="refresh" type="button" disabled>Refresh</button></div>
+        <label class="hidden" for="filter">Filter repository files</label><input id="filter" type="search" placeholder="Filter files…" autocomplete="off" aria-label="Filter repository files" disabled>
+        <div id="file-list" class="file-list" aria-live="polite"><p class="empty">Connect to list files.</p></div>
       </section>
-      <section class="panel" aria-labelledby="viewer-title">
-        <div class="panel-heading"><h2 id="viewer-title">File view</h2><div class="tools"><a id="github-link" class="hidden" target="_blank" rel="noopener noreferrer">View on GitHub</a><button id="download" type="button" disabled>Download</button></div></div>
-        <p id="selected-path" class="meta">No file selected</p>
-        <pre id="viewer" class="viewer" tabindex="0" aria-label="Selected file contents"></pre>
-        <p id="status" role="status" aria-live="polite">Loading repository file list…</p>
+      <section class="panel" aria-labelledby="editor-title">
+        <div class="panel-heading"><h2 id="editor-title">File editor</h2><div class="tools"><a id="github-link" class="hidden" target="_blank" rel="noopener noreferrer">View on GitHub</a></div></div>
+        <label for="path">Repository path</label><input id="path" type="text" placeholder="e.g. products/new-item.json" autocomplete="off" spellcheck="false" disabled>
+        <label for="editor">Text content</label><textarea id="editor" spellcheck="false" placeholder="Select a file, or choose New file." disabled></textarea>
+        <div class="actions"><button id="new-file" type="button" disabled>＋ New file</button><button id="save" class="primary" type="button" disabled>Save and commit</button><button id="cancel" type="button" disabled>Cancel changes</button></div>
+        <p id="editor-hint" class="meta">Connect to GitHub to enable editing.</p>
       </section>
     </div>
-    <p class="footnote">Files are fetched from GitHub’s public read API. GitHub remains the source of truth; this page does not store or replicate the repository on a peer-to-peer network. P2P storage needs a chosen network/provider and publishing workflow, neither of which is configured here.</p>
+    <p class="footnote">This UI can only act with the permissions of the token you provide. It does not grant itself access or change repository settings. To remove write access, revoke tokens and adjust GitHub collaborators, teams, branch protections, and rulesets. Repository writes are authenticated through GitHub’s official Contents API.</p>
   </main>
-  <style>.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.hidden{display:none!important}</style>
   <script>
     (() => {
       'use strict';
       const owner = 'sourcedomain';
       const repo = 'fruit-red';
       const api = `https://api.github.com/repos/${owner}/${repo}`;
-      const branchLabel = document.querySelector('#branch');
-      const list = document.querySelector('#file-list');
-      const viewer = document.querySelector('#viewer');
+      const contentsApi = `${api}/contents`;
+      const tokenInput = document.querySelector('#token');
       const status = document.querySelector('#status');
+      const list = document.querySelector('#file-list');
       const filter = document.querySelector('#filter');
-      const downloadButton = document.querySelector('#download');
-      const githubLink = document.querySelector('#github-link');
+      const pathInput = document.querySelector('#path');
+      const editor = document.querySelector('#editor');
+      const branchLabel = document.querySelector('#branch');
+      const saveButton = document.querySelector('#save');
+      const editorHint = document.querySelector('#editor-hint');
+      let token = '';
       let branch = '';
       let files = [];
       let selected = null;
+      let creating = false;
+      let originalText = '';
 
       function setStatus(message, kind = '') { status.textContent = message; status.className = kind; }
-      async function checkedJson(url) {
-        const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
-        if (!response.ok) {
-          let message = '';
-          try { message = (await response.json()).message || ''; } catch (_) {}
-          throw new Error(`GitHub returned ${response.status}${message ? `: ${message}` : ''}`);
-        }
+      function headers(json = false) { return { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(json ? { 'Content-Type': 'application/json' } : {}) }; }
+      function contentUrl(path) { return `${contentsApi}/${path.split('/').map(encodeURIComponent).join('/')}`; }
+      async function responseError(response) {
+        let detail = '';
+        try { detail = (await response.json()).message || ''; } catch (_) {}
+        return new Error(`GitHub returned ${response.status}${detail ? `: ${detail}` : ''}`);
+      }
+      async function apiJson(url, options = {}) {
+        const response = await fetch(url, { ...options, headers: { ...headers(Boolean(options.body)), ...options.headers }, cache: 'no-store' });
+        if (!response.ok) throw await responseError(response);
         return response.json();
+      }
+      function encodeBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(binary);
+      }
+      function decodeBase64(value) {
+        const binary = atob(value.replace(/\s/g, ''));
+        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      }
+      function validatePath(path) {
+        if (!path || path.length > 240 || path.startsWith('/') || path.includes('\\') || path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Use a repository-relative path without empty, . or .. segments.');
+        if (path.split('/').some(part => part === '.git')) throw new Error('Writing inside .git is not allowed.');
+        if (/[\u0000-\u001f]/.test(path)) throw new Error('The path contains invalid control characters.');
+        return path;
       }
       function renderList() {
         const query = filter.value.trim().toLowerCase();
@@ -110,56 +148,136 @@
           list.append(note); return;
         }
         for (const file of shown) {
-          const button = document.createElement('button');
-          button.type = 'button'; button.textContent = file.path; button.dataset.sha = file.sha;
+          const button = document.createElement('button'); button.type = 'button'; button.textContent = file.path;
           if (selected && selected.path === file.path) button.setAttribute('aria-current', 'true');
-          button.addEventListener('click', () => openFile(file).catch(error => setStatus(error.message, 'error')));
+          button.addEventListener('click', () => loadFile(file).catch(error => setStatus(error.message, 'error')));
           list.append(button);
         }
       }
+      function setConnected(connected) {
+        document.querySelector('#disconnect').disabled = !connected;
+        document.querySelector('#refresh').disabled = !connected;
+        filter.disabled = !connected;
+        document.querySelector('#new-file').disabled = !connected;
+        if (!connected) { pathInput.disabled = true; editor.disabled = true; saveButton.disabled = true; document.querySelector('#cancel').disabled = true; }
+      }
       async function loadTree() {
-        const refresh = document.querySelector('#refresh'); refresh.disabled = true;
-        setStatus('Loading public repository file list…');
-        try {
-          const repoData = await checkedJson(api);
-          branch = repoData.default_branch;
-          if (!branch) throw new Error('Could not determine the default branch.');
-          const encodedBranch = encodeURIComponent(branch).replace(/%2F/g, '/');
-          const refData = await checkedJson(`${api}/git/ref/heads/${encodedBranch}`);
-          const tree = await checkedJson(`${api}/git/trees/${encodeURIComponent(refData.object.sha)}?recursive=1`);
-          if (tree.truncated) throw new Error('GitHub truncated the repository file listing.');
-          files = tree.tree.filter(item => item.type === 'blob').map(item => ({ path: item.path, sha: item.sha })).sort((a, b) => a.path.localeCompare(b.path));
-          branchLabel.textContent = `Default branch: ${branch} · ${files.length} files`;
-          renderList();
-          setStatus(`Loaded ${files.length} public files. Viewing is read-only.`, 'success');
-        } finally { refresh.disabled = false; }
+        setStatus('Loading repository file list…');
+        const repoInfo = await apiJson(api);
+        branch = repoInfo.default_branch;
+        if (!branch) throw new Error('Could not determine repository default branch.');
+        const ref = await apiJson(`${api}/git/ref/heads/${encodeURIComponent(branch)}`);
+        const tree = await apiJson(`${api}/git/trees/${encodeURIComponent(ref.object.sha)}?recursive=1`);
+        if (tree.truncated) throw new Error('GitHub truncated the repository file listing; narrow the tree before using the editor.');
+        files = tree.tree.filter(item => item.type === 'blob').map(item => ({ path: item.path, sha: item.sha })).sort((a, b) => a.path.localeCompare(b.path));
+        branchLabel.textContent = `Branch: ${branch} · ${files.length} files`;
+        renderList();
+        setStatus(`Connected. Loaded ${files.length} files.`, 'success');
       }
-      async function openFile(file) {
+      async function loadFile(file) {
         setStatus(`Loading ${file.path}…`);
-        const blob = await checkedJson(`${api}/git/blobs/${encodeURIComponent(file.sha)}`);
-        if (blob.encoding !== 'base64' || typeof blob.content !== 'string') throw new Error('This file cannot be viewed as a base64 text blob.');
-        const binary = atob(blob.content.replace(/\s/g, ''));
-        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-        let text;
-        try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-        catch (_) { throw new Error('This file is not valid UTF-8 text.'); }
-        if (bytes.length > 1000000) throw new Error('This viewer limits files to 1 MB.');
-        selected = { path: file.path, text };
-        viewer.textContent = text;
-        document.querySelector('#selected-path').textContent = file.path;
-        githubLink.href = `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${file.path.split('/').map(encodeURIComponent).join('/')}`;
-        githubLink.classList.remove('hidden'); downloadButton.disabled = false;
-        renderList(); setStatus(`Viewing ${file.path}. No repository changes can be made here.`, 'success');
+        const blob = await apiJson(`${api}/git/blobs/${encodeURIComponent(file.sha)}`);
+        if (blob.encoding !== 'base64' || typeof blob.content !== 'string') throw new Error('GitHub did not return a base64 text blob.');
+        const text = decodeBase64(blob.content);
+        if (new TextEncoder().encode(text).length > 1000000) throw new Error('This editor limits text files to 1 MB.');
+        selected = { path: file.path, sha: file.sha };
+        creating = false;
+        originalText = text;
+        pathInput.value = file.path;
+        pathInput.disabled = true;
+        editor.value = text;
+        editor.disabled = false;
+        document.querySelector('#cancel').disabled = false;
+        saveButton.disabled = false;
+        editorHint.textContent = 'Edit the file, then Save and commit. Changes are checked against the loaded version to avoid overwriting concurrent updates.';
+        const link = document.querySelector('#github-link');
+        link.href = `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${file.path.split('/').map(encodeURIComponent).join('/')}`;
+        link.classList.remove('hidden');
+        renderList();
+        setStatus(`Loaded ${file.path}.`, 'success');
       }
+      function startNewFile() {
+        selected = null; creating = true; originalText = '';
+        pathInput.value = ''; pathInput.disabled = false; pathInput.focus();
+        editor.value = ''; editor.disabled = false; saveButton.disabled = false;
+        document.querySelector('#cancel').disabled = false;
+        document.querySelector('#github-link').classList.add('hidden');
+        editorHint.textContent = 'Enter a new repository-relative path and its text content. Existing paths are not overwritten by this action.';
+        renderList(); setStatus('New file: enter a path and content, then Save and commit.');
+      }
+      function resetEditor() {
+        if (creating) {
+          selected = null; creating = false; originalText = ''; pathInput.value = ''; pathInput.disabled = true; editor.value = ''; editor.disabled = true;
+          saveButton.disabled = true; document.querySelector('#cancel').disabled = true; document.querySelector('#github-link').classList.add('hidden');
+          editorHint.textContent = token ? 'Choose a file or create a new one.' : 'Connect to GitHub to enable editing.';
+        } else if (selected) {
+          editor.value = originalText;
+          setStatus('Unsaved edits discarded.');
+        }
+        renderList();
+      }
+      async function connect() {
+        token = tokenInput.value.trim();
+        if (!token) { setStatus('Enter a fine-grained GitHub token first.', 'error'); return; }
+        document.querySelector('#connect').disabled = true;
+        try { setConnected(true); await loadTree(); }
+        catch (error) { token = ''; setConnected(false); setStatus(`${error.message} Check the token and repository access.`, 'error'); }
+        finally { document.querySelector('#connect').disabled = false; }
+      }
+      function disconnect() {
+        token = ''; tokenInput.value = ''; branch = ''; files = []; selected = null; creating = false; originalText = '';
+        setConnected(false); branchLabel.textContent = 'Not connected'; list.replaceChildren();
+        const note = document.createElement('p'); note.className = 'empty'; note.textContent = 'Connect to list files.'; list.append(note);
+        pathInput.value = ''; editor.value = ''; document.querySelector('#github-link').classList.add('hidden');
+        editorHint.textContent = 'Connect to GitHub to enable editing.'; setStatus('Disconnected. Token cleared from this page.');
+      }
+      async function saveFile() {
+        if (!token) { setStatus('Connect to GitHub before saving.', 'error'); return; }
+        let path;
+        try { path = validatePath(pathInput.value.trim()); }
+        catch (error) { setStatus(error.message, 'error'); return; }
+        const text = editor.value;
+        if (new TextEncoder().encode(text).length > 1000000) { setStatus('This editor limits text files to 1 MB.', 'error'); return; }
+        if (!confirm(`${creating ? 'Create' : 'Commit changes to'} ${path} on branch ${branch}? This writes to the repository and creates a GitHub commit.`)) return;
+        saveButton.disabled = true; document.querySelector('#new-file').disabled = true; setStatus('Checking current repository version…');
+        try {
+          let sha;
+          if (creating) {
+            const current = await fetch(contentUrl(path), { headers: headers(), cache: 'no-store' });
+            if (current.ok) throw new Error('That path already exists. Select it from the file list to edit it.');
+            if (current.status !== 404) throw await responseError(current);
+          } else {
+            if (!selected || selected.path !== path) throw new Error('Selected path changed; cancel and select the file again.');
+            const current = await apiJson(contentUrl(path));
+            if (current.sha !== selected.sha) throw new Error('This file changed on GitHub since you loaded it. Refresh and review the latest version before saving.');
+            sha = current.sha;
+          }
+          const action = creating ? 'Add' : 'Update';
+          const result = await apiJson(contentUrl(path), {
+            method: 'PUT', body: JSON.stringify({ message: `${action} ${path}`, content: encodeBase64(text), branch, ...(sha ? { sha } : {}) })
+          });
+          selected = { path, sha: result.content.sha }; creating = false; originalText = text;
+          pathInput.value = path; pathInput.disabled = true;
+          await loadTree();
+          const latest = files.find(file => file.path === path) || selected;
+          selected = { path, sha: latest.sha };
+          const link = document.querySelector('#github-link');
+          link.href = `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(branch)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+          link.classList.remove('hidden');
+          document.querySelector('#cancel').disabled = false;
+          editorHint.textContent = 'Committed. Further saves check for concurrent changes.';
+          renderList(); setStatus(`Committed ${path} to ${branch}.`, 'success');
+        } catch (error) { setStatus(`Could not save: ${error.message}`, 'error'); }
+        finally { saveButton.disabled = !token; document.querySelector('#new-file').disabled = !token; }
+      }
+      document.querySelector('#connect').addEventListener('click', connect);
+      document.querySelector('#disconnect').addEventListener('click', disconnect);
       document.querySelector('#refresh').addEventListener('click', () => loadTree().catch(error => setStatus(error.message, 'error')));
+      document.querySelector('#new-file').addEventListener('click', startNewFile);
+      document.querySelector('#cancel').addEventListener('click', resetEditor);
+      saveButton.addEventListener('click', saveFile);
       filter.addEventListener('input', renderList);
-      downloadButton.addEventListener('click', () => {
-        if (!selected) return;
-        const blob = new Blob([selected.text], { type: 'text/plain;charset=utf-8' });
-        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = selected.path.split('/').pop(); link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      });
-      loadTree().catch(error => { branchLabel.textContent = 'Could not load repository.'; setStatus(error.message, 'error'); });
+      window.addEventListener('pagehide', () => { token = ''; });
     })();
   </script>
 </body>
