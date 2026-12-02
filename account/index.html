@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Create and view a locally encrypted Fruit Red profile.">
+  <title>Account · Fruit Red</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d1d1f; background: #f5f5f7; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --blue: #06c; --muted: #6e6e73; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5f7; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav { height: 44px; color: #f5f5f7; background: rgba(0,0,0,.88); backdrop-filter: blur(18px); }
+    .nav-inner { width: min(940px, calc(100% - 36px)); height: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; }
+    .brand { color: inherit; font-size: 14px; font-weight: 600; }
+    .nav a:last-child { color: rgba(255,255,255,.82); font-size: 12px; }
+    .announcement { padding: 11px 16px; color: var(--muted); background: #fff; text-align: center; font-size: 12px; }
+    main { width: min(760px, calc(100% - 32px)); margin: auto; padding: 52px 0 70px; }
+    .hero { margin-bottom: 27px; text-align: center; }
+    .eyebrow { margin: 0 0 8px; color: #bf4800; font-size: 14px; font-weight: 600; }
+    h1 { margin: 0; font-size: clamp(38px, 6vw, 54px); line-height: 1.05; letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 18px; line-height: 1.45; }
+    .panel { padding: 25px 27px; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.035); }
+    .panel + .panel { margin-top: 16px; }
+    .copy, .note { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .copy { margin: 8px 0 0; }
+    .note { margin: 14px 0 0; }
+    .warning { padding: 12px 14px; margin: 14px 0 0; border-radius: 10px; color: #6e4b00; background: #fff8e6; font-size: 12px; line-height: 1.5; }
+    .tabs, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .tabs { margin: 20px 0 16px; padding-bottom: 14px; border-bottom: 1px solid #e8e8ed; }
+    button { min-height: 40px; padding: 9px 16px; border: 0; border-radius: 980px; color: #fff; background: var(--blue); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+    button:hover { background: #0077ed; }
+    button.secondary, .tabs button { color: var(--blue); background: #f5f5f7; }
+    .tabs button[aria-selected="true"] { color: #064f9e; background: #eaf3ff; box-shadow: inset 0 0 0 1px rgba(0,102,204,.24); }
+    button:disabled { opacity: .55; cursor: wait; }
+    input, textarea { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #86868b; border-radius: 10px; outline: none; color: #1d1d1f; background: #fff; font: inherit; font-size: 14px; }
+    input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,204,.16); }
+    textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+    label { display: block; margin: 14px 0 7px; color: #424245; font-size: 12px; font-weight: 600; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .wide { grid-column: 1 / -1; }
+    .hidden { display: none !important; }
+    #status { min-height: 19px; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+    #status.error { color: #b42318; }
+    #status.success { color: #137333; }
+    .profile { display: grid; gap: 12px; margin-top: 18px; }
+    .profile-row { padding-bottom: 12px; border-bottom: 1px solid #e8e8ed; }
+    .profile-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .profile-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .profile-value { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 15px; line-height: 1.5; }
+    .footnote { margin: 22px 0 0; color: #86868b; text-align: center; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 560px) { main { padding: 38px 0 52px; } .panel { padding: 20px; } .fields { grid-template-columns: 1fr; } .wide { grid-column: auto; } .actions > button { flex: 1; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation"><div class="nav-inner"><a class="brand" href="../">Fruit Red</a><a href="../">Back to products ‹</a></div></nav>
+  <div class="announcement">Private profile prototype · Profile data stays on this device unless you export it.</div>
+  <main>
+    <header class="hero"><p class="eyebrow">Fruit Red · Account</p><h1>Your account.</h1><p class="subtitle">Create a local profile, unlock it, and view your details.</p></header>
+    <section class="panel" aria-labelledby="account-title">
+      <h2 id="account-title">Create or open profile</h2>
+      <p class="copy">This static page does not create a server account or authenticate a real identity. It encrypts profile data in your browser and stores only the encrypted bundle on this device.</p>
+      <div class="tabs" role="tablist" aria-label="Account actions">
+        <button id="tab-create" type="button" role="tab" aria-selected="true" aria-controls="create-panel">Create profile</button>
+        <button id="tab-open" type="button" role="tab" aria-selected="false" aria-controls="open-panel">Open profile</button>
+      </div>
+      <section id="create-panel" role="tabpanel" aria-labelledby="tab-create">
+        <form id="create-form">
+          <div class="fields">
+            <div><label for="username">Username</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" placeholder="your-name"></div>
+            <div><label for="displayName">Display name</label><input id="displayName" name="displayName" required maxlength="80" autocomplete="name" placeholder="Name shown on your profile"></div>
+            <div><label for="email">Email (optional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
+            <div class="wide"><label for="bio">About you (optional)</label><textarea id="bio" name="bio" maxlength="1000" placeholder="A short profile description"></textarea></div>
+            <div class="wide"><label for="passphrase">Encryption passphrase</label><input id="passphrase" name="passphrase" type="password" required minlength="12" autocomplete="new-password" placeholder="Use a unique passphrase, at least 12 characters"></div>
+            <div class="wide"><label for="confirm-passphrase">Confirm passphrase</label><input id="confirm-passphrase" name="confirmPassphrase" type="password" required minlength="12" autocomplete="new-password" placeholder="Enter the passphrase again"></div>
+          </div>
+          <div class="actions" style="margin-top:18px"><button id="create-button" type="submit">Create encrypted profile</button></div>
+        </form>
+      </section>
+      <section id="open-panel" class="hidden" role="tabpanel" aria-labelledby="tab-open">
+        <form id="open-form">
+          <label for="open-passphrase">Encryption passphrase</label><input id="open-passphrase" type="password" required autocomplete="current-password" placeholder="Passphrase for this profile">
+          <div class="actions" style="margin-top:16px"><button id="unlock-button" type="submit">Unlock profile</button><button id="import-button" class="secondary" type="button">Import encrypted bundle</button><input id="import-file" class="hidden" type="file" accept="application/json,.json" aria-label="Choose an encrypted profile bundle"></div>
+        </form>
+      </section>
+      <p id="status" role="status" aria-live="polite">No profile unlocked.</p>
+    </section>
+    <section id="profile-panel" class="panel hidden" aria-labelledby="profile-title">
+      <h2 id="profile-title">Profile</h2>
+      <div id="profile" class="profile"></div>
+      <div class="actions" style="margin-top:20px"><button id="export-button" class="secondary" type="button">Export encrypted bundle</button><button id="lock-button" class="secondary" type="button">Lock profile</button><button id="delete-button" class="secondary" type="button">Delete local copy</button></div>
+      <p class="note">Export contains encrypted data only. Share it over a trusted peer-to-peer channel if you choose; never send your passphrase with the bundle.</p>
+    </section>
+    <p class="warning"><strong>Security limits:</strong> AES-GCM authenticated encryption with a random salt and nonce protects the exported profile; PBKDF2-SHA-256 derives the key from your passphrase. This is not a P2P network, identity system, account recovery service, or protection against a compromised device or malicious page code. A lost passphrase cannot be recovered. The browser stores the encrypted bundle in local storage, which is not a substitute for secure device storage.</p>
+    <p class="footnote">No profile data or passphrase is sent to a server by this page. P2P transport is intentionally not implemented; transfer only the encrypted export through a channel you trust.</p>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'fruit-red-encrypted-profile-v1';
+      const ITERATIONS = 600000;
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder('utf-8', { fatal: true });
+      const status = document.querySelector('#status');
+      const profilePanel = document.querySelector('#profile-panel');
+      const profileView = document.querySelector('#profile');
+      let unlockedProfile = null;
+      let currentBundle = null;
+
+      function setStatus(message, kind = '') { status.textContent = message; status.className = kind; }
+      function toBase64(bytes) { let binary = ''; for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(binary); }
+      function fromBase64(value) { const binary = atob(value); return Uint8Array.from(binary, char => char.charCodeAt(0)); }
+      function randomBytes(length) { return crypto.getRandomValues(new Uint8Array(length)); }
+      async function deriveKey(passphrase, salt, iterations) {
+        const material = await crypto.subtle.importKey('raw', encoder.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+      async function encryptProfile(profile, passphrase) {
+        const salt = randomBytes(16);
+        const iv = randomBytes(12);
+        const key = await deriveKey(passphrase, salt, ITERATIONS);
+        const plaintext = encoder.encode(JSON.stringify(profile));
+        const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, plaintext);
+        return { version: 1, algorithm: 'AES-256-GCM', kdf: 'PBKDF2-SHA-256', iterations: ITERATIONS, salt: toBase64(salt), iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext)) };
+      }
+      function validateBundle(bundle) {
+        if (!bundle || bundle.version !== 1 || bundle.algorithm !== 'AES-256-GCM' || bundle.kdf !== 'PBKDF2-SHA-256' || !Number.isInteger(bundle.iterations) || bundle.iterations < 310000 || bundle.iterations > 2000000) throw new Error('Unsupported or invalid encrypted profile bundle.');
+        const salt = fromBase64(bundle.salt);
+        const iv = fromBase64(bundle.iv);
+        const ciphertext = fromBase64(bundle.ciphertext);
+        if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16 || ciphertext.length > 200000) throw new Error('Encrypted profile bundle has invalid lengths.');
+        return { salt, iv, ciphertext };
+      }
+      async function decryptProfile(bundle, passphrase) {
+        const parts = validateBundle(bundle);
+        const key = await deriveKey(passphrase, parts.salt, bundle.iterations);
+        const cleartext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: parts.iv, tagLength: 128 }, key, parts.ciphertext);
+        const profile = JSON.parse(decoder.decode(cleartext));
+        if (!profile || typeof profile !== 'object' || typeof profile.username !== 'string' || typeof profile.displayName !== 'string') throw new Error('Profile data is invalid.');
+        return profile;
+      }
+      function showProfile(profile, bundle) {
+        unlockedProfile = profile;
+        currentBundle = bundle;
+        profileView.replaceChildren();
+        const entries = [['Username', profile.username], ['Display name', profile.displayName], ['Email', profile.email || 'Not provided'], ['About', profile.bio || 'Not provided'], ['Created', profile.createdAt || 'Unknown']];
+        for (const [label, value] of entries) {
+          const row = document.createElement('div'); row.className = 'profile-row';
+          const title = document.createElement('span'); title.className = 'profile-label'; title.textContent = label;
+          const content = document.createElement('div'); content.className = 'profile-value'; content.textContent = value;
+          row.append(title, content); profileView.append(row);
+        }
+        profilePanel.classList.remove('hidden');
+      }
+      function setTab(open) {
+        document.querySelector('#tab-create').setAttribute('aria-selected', String(!open));
+        document.querySelector('#tab-open').setAttribute('aria-selected', String(open));
+        document.querySelector('#create-panel').classList.toggle('hidden', open);
+        document.querySelector('#open-panel').classList.toggle('hidden', !open);
+      }
+      async function readBundleFile(file) {
+        if (!file || file.size > 300000) throw new Error('Choose a JSON bundle smaller than 300 KB.');
+        const bundle = JSON.parse(await file.text());
+        validateBundle(bundle);
+        return bundle;
+      }
+
+      document.querySelector('#tab-create').addEventListener('click', () => setTab(false));
+      document.querySelector('#tab-open').addEventListener('click', () => setTab(true));
+      document.querySelector('#create-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!crypto.subtle || !crypto.getRandomValues) { setStatus('This browser does not support the required Web Crypto APIs. Use HTTPS or localhost in a modern browser.', 'error'); return; }
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(form).entries());
+        if (values.passphrase !== values.confirmPassphrase) { setStatus('Passphrases do not match.', 'error'); return; }
+        if (values.passphrase.length < 12) { setStatus('Use a passphrase with at least 12 characters.', 'error'); return; }
+        const button = document.querySelector('#create-button'); button.disabled = true; setStatus('Encrypting profile in this browser…');
+        try {
+          const profile = { username: values.username.trim(), displayName: values.displayName.trim(), email: values.email.trim(), bio: values.bio.trim(), createdAt: new Date().toISOString() };
+          if (!profile.username || !profile.displayName) throw new Error('Username and display name are required.');
+          const bundle = await encryptProfile(profile, values.passphrase);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle));
+          showProfile(profile, bundle); form.reset(); document.querySelector('#open-passphrase').value = '';
+          setTab(true); setStatus('Encrypted profile created and saved on this device.', 'success');
+        } catch (error) { setStatus(`Could not create profile: ${error.message}`, 'error'); }
+        finally { button.disabled = false; }
+      });
+      document.querySelector('#open-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!crypto.subtle) { setStatus('Web Crypto is unavailable. Use HTTPS or localhost in a modern browser.', 'error'); return; }
+        const button = document.querySelector('#unlock-button'); button.disabled = true; setStatus('Unlocking profile…');
+        try {
+          const bundle = currentBundle || JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!bundle) throw new Error('No local profile found. Import an encrypted bundle or create a profile first.');
+          const profile = await decryptProfile(bundle, document.querySelector('#open-passphrase').value);
+          currentBundle = bundle; showProfile(profile, bundle); document.querySelector('#open-passphrase').value = '';
+          setStatus('Profile unlocked in this browser session.', 'success');
+        } catch (_) { setStatus('Could not unlock the profile. Check the passphrase and encrypted bundle.', 'error'); }
+        finally { button.disabled = false; }
+      });
+      document.querySelector('#import-button').addEventListener('click', () => document.querySelector('#import-file').click());
+      document.querySelector('#import-file').addEventListener('change', async event => {
+        try {
+          const bundle = await readBundleFile(event.target.files[0]);
+          const passphrase = document.querySelector('#open-passphrase').value;
+          if (!passphrase) { currentBundle = bundle; setStatus('Bundle loaded. Enter its passphrase, then choose Open profile.', 'success'); return; }
+          const profile = await decryptProfile(bundle, passphrase);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle)); currentBundle = bundle;
+          showProfile(profile, bundle); document.querySelector('#open-passphrase').value = '';
+          setStatus('Encrypted bundle imported and unlocked on this device.', 'success');
+        } catch (error) { setStatus(`Could not import bundle: ${error.message}`, 'error'); }
+        finally { event.target.value = ''; }
+      });
+      document.querySelector('#export-button').addEventListener('click', () => {
+        if (!currentBundle || !unlockedProfile) { setStatus('Unlock a profile before exporting.', 'error'); return; }
+        const blob = new Blob([`${JSON.stringify(currentBundle, null, 2)}\n`], { type: 'application/json' });
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${unlockedProfile.username}-encrypted-profile.json`; link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000); setStatus('Encrypted bundle exported. Share only the bundle, never the passphrase.', 'success');
+      });
+      document.querySelector('#lock-button').addEventListener('click', () => {
+        unlockedProfile = null; profileView.replaceChildren(); profilePanel.classList.add('hidden'); document.querySelector('#open-passphrase').value = '';
+        setStatus('Profile locked. Encrypted local copy remains on this device.', 'success');
+      });
+      document.querySelector('#delete-button').addEventListener('click', () => {
+        if (!confirm('Delete the encrypted profile stored on this device? Export a backup first if you need one.')) return;
+        localStorage.removeItem(STORAGE_KEY); currentBundle = null; unlockedProfile = null; profileView.replaceChildren(); profilePanel.classList.add('hidden');
+        setStatus('Encrypted local profile deleted. Exported copies are not affected.', 'success');
+      });
+      window.addEventListener('pagehide', () => { unlockedProfile = null; });
+      if (!crypto.subtle || !crypto.getRandomValues) setStatus('Web Crypto is unavailable. Open this page over HTTPS in a modern browser.', 'error');
+      else if (localStorage.getItem(STORAGE_KEY)) { setTab(true); setStatus('Encrypted profile found on this device. Enter your passphrase to open it.'); }
+    })();
+  </script>
+</body>
+</html>
