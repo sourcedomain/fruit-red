@@ -13,7 +13,7 @@
     body { margin: 0; background: var(--page-fill); }
     a { color: var(--link); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .global-nav { position: sticky; top: 0; z-index: 10; height: 44px; color: #f5f5f7; background: var(--nav-fill); backdrop-filter: blur(18px); }
+    .global-nav { top: 0; z-index: 10; height: 44px; color: #f5f5f7; background: var(--nav-fill); }
     .nav-inner { max-width: 1024px; height: 100%; padding: 0 22px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand, .nav-links a, .nav-icon { color: inherit; }
     .brand { font-size: 21px; }
@@ -72,9 +72,9 @@
   </style>
 </head>
 <body>
-  <nav class="global-nav" aria-label="Main navigation">
+  <nav class="global-nav">
     <div class="nav-inner">
-      <a class="brand" href="index" aria-label="Home">Apple</a>
+      <a class="brand" href="index">Apple</a>
       <button class="menu-toggle" aria-expanded="false">☰</button>
       <div class="nav-links" id="nav-links">
         <a href="macbookpro">Mac</a>
