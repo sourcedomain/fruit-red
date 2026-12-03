@@ -80,10 +80,9 @@
         <label for="path">Repository path</label><input id="path" type="text" placeholder="e.g. products/new-item.json" autocomplete="off" spellcheck="false" disabled>
         <label for="editor">Text content</label><textarea id="editor" spellcheck="false" placeholder="Select a file, or choose New file." disabled></textarea>
         <div class="actions"><button id="new-file" type="button" disabled>＋ New file</button><button id="save" class="primary" type="button" disabled>Save and commit</button><button id="cancel" type="button" disabled>Cancel changes</button></div>
-        <p id="editor-hint" class="meta">Connect to GitHub to enable editing.</p>
+        <p id="editor-hint" class="meta">Connect to Github to enable editing.</p>
       </section>
     </div>
-    <p class="footnote">This UI can only act with the permissions of the token you provide. It does not grant itself access or change repository settings. To remove write access, revoke tokens and adjust GitHub collaborators, teams, branch protections, and rulesets. Repository writes are authenticated through GitHub’s official Contents API.</p>
   </main>
   <script>
     (() => {
