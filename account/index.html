@@ -180,7 +180,7 @@
         unlockedProfile = profile;
         currentBundle = bundle;
         profileView.replaceChildren();
-        const entries = [['Username', profile.username], ['Display name', profile.displayName], ['Email', profile.email || 'Not provided'], ['About', profile.bio || 'Not provided'], ['Created', profile.createdAt || 'Unknown']];
+        const entries = [['Username', profile.username], ['Display name', profile.displayName], ['Mail', profile.email || 'Not provided'], ['Biography', profile.bio || 'Not provided'], ['Created', profile.createdAt || 'Unknown']];
         for (const [label, value] of entries) {
           const row = document.createElement('div'); row.className = 'profile-row';
           const title = document.createElement('span'); title.className = 'profile-label'; title.textContent = label;
@@ -206,10 +206,10 @@
       document.querySelector('#tab-open').addEventListener('click', () => setTab(true));
       document.querySelector('#create-form').addEventListener('submit', async event => {
         event.preventDefault();
-        if (!crypto.subtle || !crypto.getRandomValues) { setStatus('This browser does not support the required Web Crypto APIs. Use HTTPS or localhost in a modern browser.', 'error'); return; }
+        if (!crypto.subtle || !crypto.getRandomValues) { setStatus('Sign with Apple Credential unsupported', 'error'); return; }
         const form = event.currentTarget;
         const values = Object.fromEntries(new FormData(form).entries());
-        if (values.passphrase !== values.confirmPassphrase) { setStatus('Passphrases do not match.', 'error'); return; }
+        if (values.passphrase !== values.confirmPassphrase) { setStatus('Incorrect passphrase', 'error'); return; }
         if (values.passphrase.length < 12) { setStatus('Use a passphrase with at least 12 characters.', 'error'); return; }
         const button = document.querySelector('#create-button'); button.disabled = true; setStatus('Encrypting profile in this browser…');
         try {
@@ -218,21 +218,21 @@
           const bundle = await encryptProfile(profile, values.passphrase);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle));
           showProfile(profile, bundle); form.reset(); document.querySelector('#open-passphrase').value = '';
-          setTab(true); setStatus('Encrypted profile created and saved on this device.', 'success');
+          setTab(true); setStatus('profile created and saved on this device.', 'success');
         } catch (error) { setStatus(`Could not create profile: ${error.message}`, 'error'); }
         finally { button.disabled = false; }
       });
       document.querySelector('#open-form').addEventListener('submit', async event => {
         event.preventDefault();
-        if (!crypto.subtle) { setStatus('Web Crypto is unavailable. Use HTTPS or localhost in a modern browser.', 'error'); return; }
+        if (!crypto.subtle) { setStatus('Sign with Apple Credential unsupported', 'error'); return; }
         const button = document.querySelector('#unlock-button'); button.disabled = true; setStatus('Unlocking profile…');
         try {
           const bundle = currentBundle || JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (!bundle) throw new Error('No local profile found. Import an encrypted bundle or create a profile first.');
+          if (!bundle) throw new Error('No profile found. Import a profile or create a new Apple Credential');
           const profile = await decryptProfile(bundle, document.querySelector('#open-passphrase').value);
           currentBundle = bundle; showProfile(profile, bundle); document.querySelector('#open-passphrase').value = '';
-          setStatus('Profile unlocked in this browser session.', 'success');
-        } catch (_) { setStatus('Could not unlock the profile. Check the passphrase and encrypted bundle.', 'error'); }
+          setStatus('SIGNED', 'success');
+        } catch (_) { setStatus('Sign later', 'error'); }
         finally { button.disabled = false; }
       });
       document.querySelector('#import-button').addEventListener('click', () => document.querySelector('#import-file').click());
@@ -240,32 +240,32 @@
         try {
           const bundle = await readBundleFile(event.target.files[0]);
           const passphrase = document.querySelector('#open-passphrase').value;
-          if (!passphrase) { currentBundle = bundle; setStatus('Bundle loaded. Enter its passphrase, then choose Open profile.', 'success'); return; }
+          if (!passphrase) { currentBundle = bundle; setStatus('Enter passphrase', 'success'); return; }
           const profile = await decryptProfile(bundle, passphrase);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle)); currentBundle = bundle;
           showProfile(profile, bundle); document.querySelector('#open-passphrase').value = '';
-          setStatus('Encrypted bundle imported and unlocked on this device.', 'success');
-        } catch (error) { setStatus(`Could not import bundle: ${error.message}`, 'error'); }
+          setStatus('SIGNED', 'success');
+        } catch (error) { setStatus(`Could not read profile: ${error.message}`, 'error'); }
         finally { event.target.value = ''; }
       });
       document.querySelector('#export-button').addEventListener('click', () => {
-        if (!currentBundle || !unlockedProfile) { setStatus('Unlock a profile before exporting.', 'error'); return; }
+        if (!currentBundle || !unlockedProfile) { setStatus('Contact Apple support', 'error'); return; }
         const blob = new Blob([`${JSON.stringify(currentBundle, null, 2)}\n`], { type: 'application/json' });
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${unlockedProfile.username}-encrypted-profile.json`; link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000); setStatus('Encrypted bundle exported. Share only the bundle, never the passphrase.', 'success');
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000); setStatus('profile exported', 'success');
       });
       document.querySelector('#lock-button').addEventListener('click', () => {
         unlockedProfile = null; profileView.replaceChildren(); profilePanel.classList.add('hidden'); document.querySelector('#open-passphrase').value = '';
-        setStatus('Profile locked. Encrypted local copy remains on this device.', 'success');
+        setStatus('logout', 'success');
       });
       document.querySelector('#delete-button').addEventListener('click', () => {
-        if (!confirm('Delete the encrypted profile stored on this device? Export a backup first if you need one.')) return;
+        if (!confirm('Delete profile stored on this device?')) return;
         localStorage.removeItem(STORAGE_KEY); currentBundle = null; unlockedProfile = null; profileView.replaceChildren(); profilePanel.classList.add('hidden');
-        setStatus('Encrypted local profile deleted. Exported copies are not affected.', 'success');
+        setStatus('profile deleted', 'success');
       });
       window.addEventListener('pagehide', () => { unlockedProfile = null; });
-      if (!crypto.subtle || !crypto.getRandomValues) setStatus('Web Crypto is unavailable. Open this page over HTTPS in a modern browser.', 'error');
-      else if (localStorage.getItem(STORAGE_KEY)) { setTab(true); setStatus('Encrypted profile found on this device. Enter your passphrase to open it.'); }
+      if (!crypto.subtle || !crypto.getRandomValues) setStatus('Contact Apple support', 'error');
+      else if (localStorage.getItem(STORAGE_KEY)) { setTab(true); setStatus('Sign with Apple Credential'); }
     })();
   </script>
 </body>
