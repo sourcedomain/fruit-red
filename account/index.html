@@ -90,8 +90,7 @@
       </div>
       <div class="wide">
        <label for="bio">Biography</label>
-       <textarea id="bio" name="bio" maxlength="1000" placeholder="Biography">
-       </textarea>
+       <textarea id="bio" name="bio" maxlength="1000">This is Apple Credential profile</textarea>
       </div>
       <div class="wide">
        <label for="passphrase">Passphrase</label>
@@ -110,9 +109,9 @@
       <label for="open-passphrase">Passphrase</label>
       <input id="open-passphrase" type="password" required>
       <div class="actions" style="margin-top:16px">
-       <button id="unlock-button" type="submit">Sign</button>
        <button id="import-button" class="secondary" type="button">Import profile</button>
-       <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+       <button id="unlock-button" type="submit">Sign</button>
+      <input id="import-file" class="hidden" type="file" accept="application/json,.json">
       </div>
      </form>
     </section>
