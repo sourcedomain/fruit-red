@@ -57,46 +57,79 @@
   </style>
 </head>
 <body>
-  <nav class="nav" aria-label="Main navigation"><div class="nav-inner"><a class="brand" href="../">Fruit Red</a><a href="../">Back to products ‹</a></div></nav>
-  <div class="announcement">Private profile prototype · Profile data stays on this device unless you export it.</div>
+  <nav class="nav">
+   <div class="nav-inner">
+    <a class="brand" href="../">Secure at Apple</a>
+    <a href="../">Back to Products‹</a>
+   </div>
+  </nav>
+  <div class="announcement">privacy</div>
   <main>
-    <header class="hero"><p class="eyebrow">Fruit Red · Account</p><h1>Your account.</h1><p class="subtitle">Create a local profile, unlock it, and view your details.</p></header>
-    <section class="panel" aria-labelledby="account-title">
-      <h2 id="account-title">Create or open profile</h2>
-      <p class="copy">This static page does not create a server account or authenticate a real identity. It encrypts profile data in your browser and stores only the encrypted bundle on this device.</p>
-      <div class="tabs" role="tablist" aria-label="Account actions">
-        <button id="tab-create" type="button" role="tab" aria-selected="true" aria-controls="create-panel">Create profile</button>
-        <button id="tab-open" type="button" role="tab" aria-selected="false" aria-controls="open-panel">Open profile</button>
+   <header class="hero">
+    <h1>Apple Credential</h1>
+   </header>
+   <section class="panel">
+    <div class="tabs" role="tablist">
+     <button id="tab-create" type="button" role="tab" aria-selected="true" aria-controls="create-panel">New credential</button>
+     <button id="tab-open" type="button" role="tab" aria-selected="false" aria-controls="open-panel">Read credential</button>
+    </div>
+   <section id="create-panel" role="tabpanel">
+    <form id="create-form">
+     <div class="fields">
+      <div>
+       <label for="username">Username</label>
+       <input id="username" name="username" required minlength="8" maxlength="16" pattern="[A-Za-z]+" autocomplete="username" placeholder="Username">
       </div>
-      <section id="create-panel" role="tabpanel" aria-labelledby="tab-create">
-        <form id="create-form">
-          <div class="fields">
-            <div><label for="username">Username</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="username" placeholder="your-name"></div>
-            <div><label for="displayName">Display name</label><input id="displayName" name="displayName" required maxlength="80" autocomplete="name" placeholder="Name shown on your profile"></div>
-            <div><label for="email">Email (optional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
-            <div class="wide"><label for="bio">About you (optional)</label><textarea id="bio" name="bio" maxlength="1000" placeholder="A short profile description"></textarea></div>
-            <div class="wide"><label for="passphrase">Encryption passphrase</label><input id="passphrase" name="passphrase" type="password" required minlength="12" autocomplete="new-password" placeholder="Use a unique passphrase, at least 12 characters"></div>
-            <div class="wide"><label for="confirm-passphrase">Confirm passphrase</label><input id="confirm-passphrase" name="confirmPassphrase" type="password" required minlength="12" autocomplete="new-password" placeholder="Enter the passphrase again"></div>
-          </div>
-          <div class="actions" style="margin-top:18px"><button id="create-button" type="submit">Create encrypted profile</button></div>
-        </form>
-      </section>
-      <section id="open-panel" class="hidden" role="tabpanel" aria-labelledby="tab-open">
-        <form id="open-form">
-          <label for="open-passphrase">Encryption passphrase</label><input id="open-passphrase" type="password" required autocomplete="current-password" placeholder="Passphrase for this profile">
-          <div class="actions" style="margin-top:16px"><button id="unlock-button" type="submit">Unlock profile</button><button id="import-button" class="secondary" type="button">Import encrypted bundle</button><input id="import-file" class="hidden" type="file" accept="application/json,.json" aria-label="Choose an encrypted profile bundle"></div>
-        </form>
-      </section>
-      <p id="status" role="status" aria-live="polite">No profile unlocked.</p>
+      <div>
+       <label for="displayName">Display name</label>
+       <input id="displayName" name="displayName" required maxlength="16" autocomplete="name" placeholder="Display Name">
+      </div>
+      <div>
+       <label for="email">Mail</label>
+       <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="example@example.com">
+      </div>
+      <div class="wide">
+       <label for="bio">Biography</label>
+       <textarea id="bio" name="bio" maxlength="1000" placeholder="Biography">
+       </textarea>
+      </div>
+      <div class="wide">
+       <label for="passphrase">Passphrase</label>
+       <input id="passphrase" name="passphrase" type="password" required>
+      </div>
+      <div class="wide">
+       <input id="confirm-passphrase" name="confirmPassphrase" type="password" required minlength="12" placeholder="Confirm your passphrase"></div>
+      </div>
+      <div class="actions" style="margin-top:18px">
+       <button id="create-button" type="submit">Submit</button>
+      </div>
+     </form>
     </section>
-    <section id="profile-panel" class="panel hidden" aria-labelledby="profile-title">
-      <h2 id="profile-title">Profile</h2>
-      <div id="profile" class="profile"></div>
-      <div class="actions" style="margin-top:20px"><button id="export-button" class="secondary" type="button">Export encrypted bundle</button><button id="lock-button" class="secondary" type="button">Lock profile</button><button id="delete-button" class="secondary" type="button">Delete local copy</button></div>
-      <p class="note">Export contains encrypted data only. Share it over a trusted peer-to-peer channel if you choose; never send your passphrase with the bundle.</p>
+    <section id="open-panel" class="hidden" role="tabpanel">
+     <form id="open-form">
+      <label for="open-passphrase">Sign with Apple Credential</label>
+      <input id="open-passphrase" type="password" required>
+      <div class="actions" style="margin-top:16px">
+       <button id="unlock-button" type="submit">Sign in</button>
+       <button id="import-button" class="secondary" type="button">Import Credential package</button>
+       <input id="import-file" class="hidden" type="file" accept="application/json,.json">
+      </div>
+     </form>
     </section>
-    <p class="warning"><strong>Security limits:</strong> AES-GCM authenticated encryption with a random salt and nonce protects the exported profile; PBKDF2-SHA-256 derives the key from your passphrase. This is not a P2P network, identity system, account recovery service, or protection against a compromised device or malicious page code. A lost passphrase cannot be recovered. The browser stores the encrypted bundle in local storage, which is not a substitute for secure device storage.</p>
-    <p class="footnote">No profile data or passphrase is sent to a server by this page. P2P transport is intentionally not implemented; transfer only the encrypted export through a channel you trust.</p>
+    <p id="status" role="status" aria-live="polite">locked</p>
+   </section>
+   <section id="profile-panel" class="panel hidden">
+    <h2 id="profile-title">Profile</h2>
+    <div id="profile" class="profile">
+    </div>
+    <div class="actions" style="margin-top:20px">
+     <button id="export-button" class="secondary" type="button">Save your credential package</button>
+     <button id="lock-button" class="secondary" type="button">Logout</button>
+     <button id="delete-button" class="secondary" type="button">View credential</button>
+    </div>
+    <p class="note">passphrase is required to Sign with Apple Credential</p>
+   </section>
+   <p class="warning">save credential package locally</p>
   </main>
   <script>
     (() => {
